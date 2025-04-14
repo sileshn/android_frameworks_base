@@ -27,8 +27,12 @@ import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
 import android.os.AsyncTask;
 import android.os.PowerManager;
+import android.os.RemoteException;
+import android.os.ServiceManager;
 import android.os.SystemClock;
 import android.os.SystemProperties;
+
+import com.android.internal.statusbar.IStatusBarService;
 
 import java.util.List;
 
@@ -96,6 +100,15 @@ public class CustomUtils {
 
     public static boolean isPackageInstalled(Context context, String packageName) {
         return isPackageInstalled(context, packageName, true);
+    }
+
+    public static void restartSystemUI() {
+        final IStatusBarService mBarService = IStatusBarService.Stub.asInterface(
+                ServiceManager.getService(Context.STATUS_BAR_SERVICE));
+        try {
+            mBarService.restartSystemUI();
+        } catch (RemoteException e) {
+        }
     }
 
     public static boolean isPackageEnabled(Context context, String packageName) {
