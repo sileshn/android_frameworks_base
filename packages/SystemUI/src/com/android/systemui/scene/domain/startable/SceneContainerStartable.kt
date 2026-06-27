@@ -17,7 +17,10 @@
 package com.android.systemui.scene.domain.startable
 
 import android.app.StatusBarManager
+import android.content.Context
 import android.os.PowerManager
+import android.os.UserHandle
+import android.provider.Settings
 import android.view.SurfaceControl
 import androidx.annotation.VisibleForTesting
 import androidx.compose.runtime.snapshotFlow
@@ -133,6 +136,7 @@ constructor(
     private val activityTransitionAnimator: ActivityTransitionAnimator,
     private val alternateBouncerInteractor: AlternateBouncerInteractor,
     @Application private val applicationScope: CoroutineScope,
+    @Application private val context: Context,
     private val authenticationInteractor: Lazy<AuthenticationInteractor>,
     private val bootInteractor: OnBootTransitionInteractor,
     private val bouncerInteractor: BouncerInteractor,
@@ -570,6 +574,8 @@ constructor(
                         launch {
                             deviceEntryHapticsInteractor.playSuccessHapticOnDeviceEntry.collect {
                                 currentScene ->
+                                if (!isFpHapticEnabled(context,
+                                        Settings.System.FP_SUCCESS_VIBRATE)) return@collect
                                 if (Flags.msdlFeedback()) {
                                     msdlPlayer.playToken(
                                         MSDLToken.UNLOCK,
@@ -585,6 +591,8 @@ constructor(
 
                         launch {
                             deviceEntryHapticsInteractor.playErrorHaptic.collect { currentScene ->
+                                if (!isFpHapticEnabled(context,
+                                        Settings.System.FP_ERROR_VIBRATE)) return@collect
                                 if (Flags.msdlFeedback()) {
                                     msdlPlayer.playToken(
                                         MSDLToken.FAILURE,
@@ -1255,6 +1263,11 @@ constructor(
                 block()
             }
         }
+    }
+
+    private fun isFpHapticEnabled(context: Context, key: String): Boolean {
+        return Settings.System.getIntForUser(
+            context.contentResolver, key, 1, UserHandle.USER_CURRENT) == 1
     }
 
     sealed interface SwitchSceneCommand {
