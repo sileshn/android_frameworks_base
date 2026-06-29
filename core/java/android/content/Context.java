@@ -7018,6 +7018,11 @@ public abstract class Context {
     public static final String DISPLAY_HASH_SERVICE = "display_hash";
 
     /**
+     * @hide
+     */
+    public static final String APP_DATA_BACKUP_SERVICE = "app_data_backup";
+
+    /**
      * Use with {@link #getSystemService(String)} to retrieve a
      * {@link android.app.LocaleManager}.
      *
