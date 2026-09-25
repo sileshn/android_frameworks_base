@@ -51,6 +51,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 
+import com.android.packageinstaller.v2.ui.InstallerStyle;
+
 import java.io.ByteArrayOutputStream;
 import java.io.Closeable;
 import java.io.File;
