@@ -31,12 +31,15 @@ import android.os.RemoteException;
 import android.os.ServiceManager;
 import android.os.SystemClock;
 import android.os.SystemProperties;
+import android.util.Log;
 
 import com.android.internal.statusbar.IStatusBarService;
 
 import java.util.List;
 
 public class CustomUtils {
+
+    private static final String TAG = "CustomUtils";
 
     public static boolean isAvailableApp(String packageName, Context context) {
         Context mContext = context;
@@ -102,12 +105,21 @@ public class CustomUtils {
         return isPackageInstalled(context, packageName, true);
     }
 
+    /**
+     * Asks system_server to restart SystemUI. Requests are coalesced, and the caller needs
+     * STATUS_BAR_SERVICE (or the system uid).
+     */
     public static void restartSystemUI() {
-        final IStatusBarService mBarService = IStatusBarService.Stub.asInterface(
+        final IStatusBarService barService = IStatusBarService.Stub.asInterface(
                 ServiceManager.getService(Context.STATUS_BAR_SERVICE));
+        if (barService == null) {
+            Log.w(TAG, "restartSystemUI: statusbar service not available");
+            return;
+        }
         try {
-            mBarService.restartSystemUI();
-        } catch (RemoteException e) {
+            barService.restartSystemUI();
+        } catch (RemoteException | RuntimeException e) {
+            Log.e(TAG, "restartSystemUI failed", e);
         }
     }
 
