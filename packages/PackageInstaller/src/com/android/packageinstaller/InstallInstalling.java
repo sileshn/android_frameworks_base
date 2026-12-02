@@ -39,6 +39,7 @@ import android.window.OnBackInvokedDispatcher;
 
 import androidx.annotation.Nullable;
 
+import com.android.packageinstaller.common.ApkDeleteHelper;
 import com.android.packageinstaller.common.EventResultPersister;
 import com.android.packageinstaller.common.InstallEventReceiver;
 import com.android.packageinstaller.common.PackageBundleHelper;
@@ -185,6 +186,11 @@ public class InstallInstalling extends Activity {
      * Launch the "success" version of the final package installer dialog
      */
     private void launchSuccess() {
+        if (getIntent().getBooleanExtra(ApkDeleteHelper.EXTRA_DELETE_APK_AFTER_INSTALL, false)) {
+            Uri sourceApkUri = getIntent().getParcelableExtra(
+                    ApkDeleteHelper.EXTRA_SOURCE_APK_URI, Uri.class);
+            ApkDeleteHelper.deleteApkAsync(this, sourceApkUri);
+        }
         Intent successIntent = new Intent(getIntent());
         successIntent.setClass(this, InstallSuccess.class);
         successIntent.addFlags(Intent.FLAG_ACTIVITY_FORWARD_RESULT);
