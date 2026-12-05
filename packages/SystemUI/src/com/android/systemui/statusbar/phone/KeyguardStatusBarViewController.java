@@ -863,7 +863,6 @@ public class KeyguardStatusBarViewController extends ViewController<KeyguardStat
             updateViewState();
             return Unit.INSTANCE;
         }, (translationX) -> {
-            mView.setTranslationX(translationX);
             return Unit.INSTANCE;
         }, isAnimationRunning);
     }
