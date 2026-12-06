@@ -80,7 +80,7 @@ class VehicleMotionCuesService @Inject constructor(
 
     override fun start() {
         settings.init()
-        
+
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_ON)
             addAction(Intent.ACTION_SCREEN_OFF)
@@ -117,7 +117,7 @@ class VehicleMotionCuesService @Inject constructor(
                         WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
                 PixelFormat.TRANSLUCENT
             )
-            lp.privateFlags = lp.privateFlags or 
+            lp.privateFlags = lp.privateFlags or
                 0x20000000 or
                 WindowManager.LayoutParams.SYSTEM_FLAG_SHOW_FOR_ALL_USERS
             runCatching {
@@ -165,13 +165,13 @@ class VehicleMotionCuesService @Inject constructor(
 
     override fun onSensorChanged(event: SensorEvent?) {
         val values = event?.values ?: return
-        
+
         val display = motionCuesView?.display ?: windowManager.defaultDisplay
         val rotation = display?.rotation ?: Surface.ROTATION_0
-        
+
         val rawX = values[0]
         val rawY = values[1]
-        
+
         val angleRad = when (rotation) {
             Surface.ROTATION_90 -> -Math.PI / 2.0
             Surface.ROTATION_180 -> Math.PI
@@ -180,10 +180,10 @@ class VehicleMotionCuesService @Inject constructor(
         }
         val cos = kotlin.math.cos(angleRad).toFloat()
         val sin = kotlin.math.sin(angleRad).toFloat()
-        
+
         val rotatedX = rawX * cos - rawY * sin
         val rotatedY = rawX * sin + rawY * cos
-        
+
         motionCuesView?.updateSensorTarget(rotatedX, rotatedY)
     }
 
@@ -212,7 +212,7 @@ class VehicleMotionCuesService @Inject constructor(
         private var displacementY = 0f
         private var velocityX = 0f
         private var velocityY = 0f
-        
+
         private var targetX = 0f
         private var targetY = 0f
         private var lastTime = 0L
@@ -231,7 +231,7 @@ class VehicleMotionCuesService @Inject constructor(
             dotRadius = radius * density
             scaleFactor = sensitivity * density
             activeDotCount = count.coerceIn(0, 24)
-            
+
             recalculateDots()
             invalidate()
         }
@@ -265,7 +265,7 @@ class VehicleMotionCuesService @Inject constructor(
             val usableHeight = h.toFloat() - topMarginPx - bottomMarginPx
             for (i in 0 until dotsPerSide) {
                 val py = topMarginPx + usableHeight * (i.toFloat() / (dotsPerSide - 1).coerceAtLeast(1))
-                
+
                 dots[i].set(hMarginPx, py)
                 dots[i + dotsPerSide].set(w.toFloat() - hMarginPx, py)
             }
@@ -304,7 +304,7 @@ class VehicleMotionCuesService @Inject constructor(
 
             for (i in 0 until activeDotCount) {
                 val dot = dots[i]
-                
+
                 val driftX = kotlin.math.sin(time * 1.5f + i) * driftAmplitude
                 val driftY = kotlin.math.cos(time * 1.0f + i * 1.5f) * driftAmplitude
 

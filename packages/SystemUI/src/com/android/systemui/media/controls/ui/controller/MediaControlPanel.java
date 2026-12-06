@@ -1562,19 +1562,19 @@ public class MediaControlPanel {
     }
 
     /**
-      * Here is to solve the problem that the panel title and artist are not syncing in time 
+      * Here is to solve the problem that the panel title and artist are not syncing in time
       * @author alphi-wang-cn
-      */ 
-     private final MediaController.Callback mCb = new MediaController.Callback() { 
-         @Override 
-         public void onMetadataChanged(MediaMetadata metadata) { 
-            if (metadata != null && mMediaViewHolder != null) { 
-                 String title = metadata.getString(MediaMetadata.METADATA_KEY_TITLE); 
-                 String artist = metadata.getString(MediaMetadata.METADATA_KEY_ARTIST); 
-                 mMediaViewHolder.getTitleText().setText(title); 
-                 mMediaViewHolder.getArtistText().setText(artist); 
-                 mMediaViewController.refreshState();        // measure view and refresh the state 
+      */
+     private final MediaController.Callback mCb = new MediaController.Callback() {
+         @Override
+         public void onMetadataChanged(MediaMetadata metadata) {
+            if (metadata != null && mMediaViewHolder != null) {
+                 String title = metadata.getString(MediaMetadata.METADATA_KEY_TITLE);
+                 String artist = metadata.getString(MediaMetadata.METADATA_KEY_ARTIST);
+                 mMediaViewHolder.getTitleText().setText(title);
+                 mMediaViewHolder.getArtistText().setText(artist);
+                 mMediaViewController.refreshState();        // measure view and refresh the state
             }
-         } 
+         }
      };
 }

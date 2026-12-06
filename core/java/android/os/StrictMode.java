@@ -2768,7 +2768,7 @@ public final class StrictMode {
 
     /** @hide */
     public static void onVmPolicyViolation(Violation originStack) {
-        boolean forceDeath = originStack instanceof IntentReceiverLeakedViolation 
+        boolean forceDeath = originStack instanceof IntentReceiverLeakedViolation
             || originStack instanceof ServiceConnectionLeakedViolation;
         onVmPolicyViolation(originStack, forceDeath);
     }
