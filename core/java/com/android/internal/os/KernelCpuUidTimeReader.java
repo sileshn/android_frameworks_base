@@ -302,7 +302,7 @@ public abstract class KernelCpuUidTimeReader<T> {
              final File file = new File(fileName);
             return file.exists();
          }
-    
+
         /**
          * Removes UIDs in a given range from the kernel module and internal accounting data. Only
          * {@link BatteryStatsImpl} and its child processes should call this, as the change on

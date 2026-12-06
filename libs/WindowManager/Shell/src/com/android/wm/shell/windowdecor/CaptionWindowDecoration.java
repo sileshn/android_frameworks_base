@@ -406,7 +406,7 @@ public class CaptionWindowDecoration extends WindowDecoration<WindowDecorLinearL
         if (mResult.mRootView == null) {
             return;
         }
-        int nightModeFlags = mContext.getResources().getConfiguration().uiMode & 
+        int nightModeFlags = mContext.getResources().getConfiguration().uiMode &
                              android.content.res.Configuration.UI_MODE_NIGHT_MASK;
         boolean isNightMode = nightModeFlags == android.content.res.Configuration.UI_MODE_NIGHT_YES;
 
