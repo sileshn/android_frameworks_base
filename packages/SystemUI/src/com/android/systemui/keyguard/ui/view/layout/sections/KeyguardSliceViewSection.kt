@@ -132,7 +132,8 @@ constructor(
                 R.id.smart_space_barrier_bottom,
                 Barrier.BOTTOM,
                 0,
-                *intArrayOf(R.id.keyguard_slice_view),
+                // The OmniJaws weather row (if inflated) sits below the slice.
+                *intArrayOf(R.id.keyguard_slice_view, R.id.keyguard_weather_area),
             )
         }
     }
