@@ -90,6 +90,7 @@ import com.android.server.permission.access.util.andInv
 import com.android.server.permission.access.util.hasAnyBit
 import com.android.server.permission.access.util.hasBits
 import com.android.server.permission.access.util.withClearedCallingIdentity
+import com.android.server.pm.Computer
 import com.android.server.pm.KnownPackages
 import com.android.server.pm.PackageInstallerService
 import com.android.server.pm.PackageManagerLocal
@@ -593,6 +594,9 @@ class PermissionService(private val service: AccessCheckingService) :
         // PackageManagerInternal.getPackage(String) doesn't perform any checks.
         val androidPackage = packageManagerInternal.getPackage(uid)
         if (androidPackage != null) {
+            if (isUidHiddenFromCaller(uid, androidPackage.packageName)) {
+                return PackageManager.PERMISSION_DENIED
+            }
             // Note that PackageManagerInternal.getPackageStateInternal() is not filtered.
             val packageState =
                 packageManagerInternal.getPackageStateInternal(androidPackage.packageName)
@@ -621,6 +625,22 @@ class PermissionService(private val service: AccessCheckingService) :
         } else {
             PackageManager.PERMISSION_DENIED
         }
+    }
+
+    /**
+     * Obscura: an app hidden from the caller must not be discoverable through permission checks
+     * on its UID, otherwise a UID that holds permissions but has no visible package gives it away.
+     */
+    private fun isUidHiddenFromCaller(uid: Int, packageName: String): Boolean {
+        val callingUid = Binder.getCallingUid()
+        if (UserHandle.getAppId(callingUid) < Process.FIRST_APPLICATION_UID) {
+            return false
+        }
+        if (UserHandle.getAppId(callingUid) == UserHandle.getAppId(uid)) {
+            return false
+        }
+        val snapshot = packageManagerInternal.snapshot() as? Computer ?: return false
+        return snapshot.shouldHideFromCaller(callingUid, packageName)
     }
 
     /** Internal implementation that should only be called by [checkUidPermission]. */
