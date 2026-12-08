@@ -890,14 +890,14 @@
     <!-- ====================================================================== -->
     <eat-comment />
 
-    <!-- Grouping for platform runtime permissions is not accessible to apps
-         @hide
-         @SystemApi
-    -->
     <!-- @hide -->
     <permission android:name="android.permission.MANAGE_OBSCURA"
         android:protectionLevel="signature" />
 
+    <!-- Grouping for platform runtime permissions is not accessible to apps
+         @hide
+         @SystemApi
+    -->
     <permission-group android:name="android.permission-group.UNDEFINED"
         android:priority="100" />
 

@@ -3424,6 +3424,14 @@ public final class SystemServer implements Dumpable {
             t.traceBegin("StartActivityManagerReadyPhase");
             mSystemServiceManager.startBootPhase(t, SystemService.PHASE_ACTIVITY_MANAGER_READY);
             t.traceEnd();
+
+            t.traceBegin("StartObscuraService");
+            try {
+                com.android.server.obscura.ObscuraService.systemReady(mSystemContext);
+            } catch (Throwable e) {
+                reportWtf("starting ObscuraService", e);
+            }
+            t.traceEnd();
             t.traceBegin("StartObservingNativeCrashes");
             try {
                 mActivityManagerService.startObservingNativeCrashes();

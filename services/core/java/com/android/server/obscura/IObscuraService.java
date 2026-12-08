@@ -8,7 +8,6 @@ package com.android.server.obscura;
 import java.util.List;
 
 public interface IObscuraService {
-    void systemReadyInternal();
     boolean isPackageHidden(String packageName);
     boolean isPackageLauncherHidden(String packageName);
     boolean isPackageDetached(String packageName);

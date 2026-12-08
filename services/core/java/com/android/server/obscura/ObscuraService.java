@@ -29,7 +29,6 @@ import android.util.Slog;
 import com.android.internal.app.HiddenNotificationInfo;
 import com.android.internal.app.IHiddenNotificationListener;
 import com.android.internal.app.IObscuraManager;
-import com.android.server.NtServiceInjector;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -144,10 +143,9 @@ public class ObscuraService extends IObscuraManager.Stub implements IObscuraServ
         notificationsForUser(userId).clearNotificationsForPackage(packageName);
     }
 
-    @Override
-    public void systemReadyInternal() {
+    private void systemReadyInternal(Context context) {
         Slog.d(TAG, "systemReady");
-        mContext = NtServiceInjector.get().getContext();
+        mContext = context;
 
         controllerForUser(UserHandle.USER_SYSTEM);
 
@@ -175,9 +173,9 @@ public class ObscuraService extends IObscuraManager.Stub implements IObscuraServ
                 BackgroundThread.getHandler());
     }
 
-    public static void systemReady() {
+    public static void systemReady(Context context) {
         ObscuraService instance = get();
-        instance.systemReadyInternal();
+        instance.systemReadyInternal(context);
         ServiceManager.addService(Context.OBSCURA_SERVICE, instance);
         Slog.i(TAG, "ObscuraService ready");
     }
