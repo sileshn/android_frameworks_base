@@ -24,6 +24,7 @@ import com.android.systemui.volume.dialog.ringer.ui.binder.VolumeDialogRingerVie
 import com.android.systemui.volume.dialog.settings.ui.binder.VolumeDialogSettingsButtonViewBinder
 import com.android.systemui.volume.dialog.sliders.dagger.VolumeDialogSliderComponent
 import com.android.systemui.volume.dialog.sliders.ui.VolumeDialogSlidersViewBinder
+import com.android.systemui.volume.dialog.thinbar.ui.VolumeDialogThinBarViewBinder
 import com.android.systemui.volume.dialog.ui.binder.ViewBinder
 import dagger.Binds
 import dagger.Module
@@ -47,12 +48,14 @@ interface VolumeDialogModule {
             ringerViewBinder: VolumeDialogRingerViewBinder,
             settingsButtonViewBinder: VolumeDialogSettingsButtonViewBinder,
             captionsButtonViewBinder: VolumeDialogCaptionsButtonViewBinder,
+            thinBarViewBinder: VolumeDialogThinBarViewBinder,
         ): List<ViewBinder> =
             listOf(
                 slidersViewBinder,
                 ringerViewBinder,
                 settingsButtonViewBinder,
                 captionsButtonViewBinder,
+                thinBarViewBinder,
             )
     }
 }
