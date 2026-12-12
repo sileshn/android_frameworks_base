@@ -16,7 +16,6 @@
 
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
     <corners android:radius="@dimen/ongoing_appops_chip_bg_corner_radius" />
-    <!--  Use the battery charging fg color, since the battery will
-          always be charging in this chip see BatteryColors.kt -->
-    <solid android:color="#162100" />
+    <!-- Transparent: no background pill behind the charging chip -->
+    <solid android:color="@android:color/transparent" />
 </shape>
