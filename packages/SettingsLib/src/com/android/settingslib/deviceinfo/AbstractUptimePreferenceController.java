@@ -17,8 +17,11 @@
 package com.android.settingslib.deviceinfo;
 
 import android.content.Context;
+import android.os.BatteryStats;
 import android.os.Handler;
 import android.os.Message;
+import android.os.RemoteException;
+import android.os.ServiceManager;
 import android.os.SystemClock;
 import android.text.format.DateUtils;
 
@@ -26,6 +29,7 @@ import androidx.annotation.VisibleForTesting;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceScreen;
 
+import com.android.internal.app.IBatteryStats;
 import com.android.settingslib.R;
 import com.android.settingslib.core.AbstractPreferenceController;
 import com.android.settingslib.core.lifecycle.Lifecycle;
@@ -47,6 +51,7 @@ public abstract class AbstractUptimePreferenceController extends AbstractPrefere
 
     private Preference mUptime;
     private Handler mHandler;
+    private IBatteryStats mBatteryStats;
 
     public AbstractUptimePreferenceController(Context context, Lifecycle lifecycle) {
         super(context);
@@ -90,14 +95,48 @@ public abstract class AbstractUptimePreferenceController extends AbstractPrefere
     }
 
     private void updateTimes() {
-        float deepSleepRatio = Math.max((float) (SystemClock.elapsedRealtime() - SystemClock.uptimeMillis()), 0f)
-                / SystemClock.elapsedRealtime();
-        int deepSleepPercent = Math.round(deepSleepRatio * 100);
+        final long realtime = SystemClock.elapsedRealtime();
+        final int deepSleepPercent =
+                percent(realtime - SystemClock.uptimeMillis(), realtime);
 
-        String summary = DateUtils.formatElapsedTime(SystemClock.elapsedRealtime() / 1000) +
-                " " + mContext.getString(R.string.status_deep_sleep, deepSleepPercent, "%");
+        // Since boot counts every minute the screen was on, when the device
+        // can't sleep. With the screen off since the last charge, it shows
+        // how well the device sleeps when idle.
+        final int screenOffPercent = getScreenOffDeepSleepPercent();
 
-        mUptime.setSummary(summary.toString());
+        final String deepSleep = screenOffPercent >= 0
+                ? mContext.getString(R.string.status_deep_sleep_screen_off,
+                        deepSleepPercent, screenOffPercent)
+                : mContext.getString(R.string.status_deep_sleep, deepSleepPercent, "%");
+
+        mUptime.setSummary(DateUtils.formatElapsedTime(realtime / 1000) + " " + deepSleep);
+    }
+
+    private int getScreenOffDeepSleepPercent() {
+        if (mBatteryStats == null) {
+            mBatteryStats = IBatteryStats.Stub.asInterface(
+                    ServiceManager.getService(BatteryStats.SERVICE_NAME));
+            if (mBatteryStats == null) {
+                return -1;
+            }
+        }
+        try {
+            final long screenOffRealtime = mBatteryStats.computeBatteryScreenOffRealtimeMs();
+            final long screenOffUptime = mBatteryStats.computeBatteryScreenOffUptimeMs();
+            if (screenOffRealtime <= 0) {
+                return -1;
+            }
+            return percent(screenOffRealtime - screenOffUptime, screenOffRealtime);
+        } catch (RemoteException | SecurityException e) {
+            return -1;
+        }
+    }
+
+    private static int percent(long part, long whole) {
+        if (whole <= 0) {
+            return 0;
+        }
+        return Math.round(Math.max(part, 0L) * 100f / whole);
     }
 
     private static class MyHandler extends Handler {

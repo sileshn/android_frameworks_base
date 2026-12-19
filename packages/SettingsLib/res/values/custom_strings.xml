@@ -3,5 +3,7 @@
 
     <!-- Deep sleep information -->
     <string name="status_deep_sleep">(Deep sleep: %1$d%2$s)</string>
+    <!-- Deep sleep since boot, then while the screen was off since the last charge -->
+    <string name="status_deep_sleep_screen_off">(Deep sleep: %1$d%%, screen off: %2$d%%)</string>
 
 </resources>
