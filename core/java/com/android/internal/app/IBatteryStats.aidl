@@ -105,6 +105,9 @@ interface IBatteryStats {
 
     @EnforcePermission("BATTERY_STATS")
     long computeBatteryScreenOffRealtimeMs();
+    // Time the CPU was awake on battery with the screen off, since the last charge.
+    @EnforcePermission("BATTERY_STATS")
+    long computeBatteryScreenOffUptimeMs();
     @EnforcePermission("BATTERY_STATS")
     long getScreenOffDischargeMah();
 

@@ -1355,6 +1355,19 @@ public final class BatteryStatsService extends IBatteryStats.Stub
 
     @Override
     @EnforcePermission(BATTERY_STATS)
+    public long computeBatteryScreenOffUptimeMs() {
+        super.computeBatteryScreenOffUptimeMs_enforcePermission();
+
+        synchronized (mStats) {
+            final long curTimeUs = SystemClock.uptimeNanos() / 1000;
+            long timeUs = mStats.computeBatteryScreenOffUptime(curTimeUs,
+                    BatteryStats.STATS_SINCE_CHARGED);
+            return timeUs / 1000;
+        }
+    }
+
+    @Override
+    @EnforcePermission(BATTERY_STATS)
     public long getScreenOffDischargeMah() {
         super.getScreenOffDischargeMah_enforcePermission();
 
